@@ -8,6 +8,7 @@ const navLinks = [
   { href: '/standings', label: '戰績' },
   { href: '/games', label: '賽程' },
   { href: '/players', label: '旅外球員' },
+  { href: '/cpbl', label: '中職全量' },
 ]
 
 export default function NavBar() {
