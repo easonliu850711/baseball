@@ -19,8 +19,8 @@ function ip(ipOuts: number | null): string {
 }
 
 export default function CpblFullDataPage() {
-  const [season, setSeason] = useState<number>(2026)
-  const [seasons, setSeasons] = useState<number[]>([2026, 2025, 2024, 2023])
+  const [season, setSeason] = useState<number>(new Date().getFullYear())
+  const [seasons, setSeasons] = useState<number[]>([])
   const [type, setType] = useState<'batting' | 'pitching'>('batting')
   const [team, setTeam] = useState<string>('')
   const [q, setQ] = useState<string>('')
@@ -43,7 +43,12 @@ export default function CpblFullDataPage() {
         const data = unwrapApiData<any>(payload)
         setRows(Array.isArray(data?.players) ? data.players : [])
         setTotal(data?.total ?? 0)
-        if (Array.isArray(data?.seasons) && data.seasons.length) setSeasons(data.seasons)
+        if (Array.isArray(data?.seasons) && data.seasons.length) {
+          setSeasons(data.seasons)
+          // Offseason/new year: if selected season has no data yet, fall
+          // back to the most recent season the API actually has.
+          if (!data.seasons.includes(season)) setSeason(Math.max(...data.seasons))
+        }
         setAttribution(Array.isArray(data?.attribution) ? data.attribution : [])
         setError('')
       })
@@ -73,7 +78,7 @@ export default function CpblFullDataPage() {
     <main className="mx-auto max-w-6xl px-4 pb-16">
       <h1 className="text-2xl font-black text-shell-white">中華職棒 CPBL 全量球員數據</h1>
       <p className="mt-2 text-sm text-stone-gray">
-        2023–2026 全季一軍球員打擊／投球成績（由逐場 box score 彙總）。點球員姓名可看逐季紀錄。
+        {seasons.length ? `${Math.min(...seasons)}–${Math.max(...seasons)}` : ''} 全季一軍球員打擊／投球成績（由逐場 box score 彙總）。點球員姓名可看逐季紀錄。
         投手勝敗／救援成功在來源逐場資料中未提供，故留空不推測。
       </p>
 

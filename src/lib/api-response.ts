@@ -13,6 +13,9 @@ export function extractMeta(payload: any): Record<string, any> {
     source: data?.source ?? data?.meta?.source ?? payload?.source,
     snapshot_date: data?.snapshot_date ?? data?.meta?.snapshot_date ?? payload?.snapshot_date,
     generatedAt: data?.generatedAt ?? payload?.meta?.generatedAt ?? payload?.generatedAt,
+    season: data?.season ?? payload?.season,
+    offseason: data?.offseason ?? payload?.offseason,
+    period: data?.period ?? payload?.period,
   }
 }
 

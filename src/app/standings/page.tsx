@@ -36,7 +36,14 @@ export default function StandingsPage() {
 
         <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-shell-white sm:text-4xl">聯盟戰績</h1>
-          <p className="mt-2 text-sm text-stone-gray/50">NPB · CPBL · MLB · KBO 即時排名</p>
+          {result?.meta.season ? (
+            <p className="mt-2 text-sm text-stone-gray/50">
+              {result.meta.season} 球季{result.meta.offseason ? '最終戰績（休賽季）' : '戰績'}
+              {result.meta.snapshot ? ` · 更新 ${result.meta.snapshot}` : ''}
+            </p>
+          ) : (
+            <p className="mt-2 text-sm text-stone-gray/50">NPB · CPBL · MLB · KBO 戰績</p>
+          )}
         </div>
 
         <div className="mb-6">

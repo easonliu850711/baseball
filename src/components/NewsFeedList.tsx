@@ -9,6 +9,7 @@ interface NewsItem {
   source?: string
   url?: string
   published_at?: string
+  summary?: string | null
 }
 
 export default function NewsFeedList() {
@@ -28,6 +29,7 @@ export default function NewsFeedList() {
           source: n.source,
           url: n.url,
           published_at: n.published_at,
+          summary: n.summary || null,
         })))
       })
       .catch(() => setItems([]))
@@ -60,6 +62,9 @@ export default function NewsFeedList() {
                   </a>
                 ) : item.title}
               </div>
+              {item.summary ? (
+                <div className="mt-1 line-clamp-2 text-xs leading-5 text-stone-gray/70">{item.summary}</div>
+              ) : null}
               <div className="mt-1 text-[11px] text-stone-gray/50">
                 {[item.source, item.published_at ? formatRelativeTime(item.published_at) : null].filter(Boolean).join(' · ')}
               </div>
