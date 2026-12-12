@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { getTeamDisplayName } from '@/lib/teamNames'
 import { unwrapApiData, extractPlayers, extractNews } from '@/lib/api-response'
 import PlayerModal, { type Player, type NewsItem } from '@/components/PlayerModal'
+import { KboSourceNote, NpbSourceNote } from '@/components/SourceAttribution'
 
 const LEAGUES = ['MLB', 'NPB', 'KBO'] as const
 const LEAGUE_META: Record<(typeof LEAGUES)[number], { label: string; flag: string }> = {
@@ -141,6 +142,8 @@ export default function OverseasPlayers() {
                   <h2 className="text-base font-bold text-shell-white">{group.label}</h2>
                   <span className="text-xs text-stone-gray/40 ml-auto">{group.players.length} 位</span>
                 </div>
+                {group.league === 'KBO' && <KboSourceNote className="mb-4" />}
+                {group.league === 'NPB' && <NpbSourceNote className="mb-4" />}
 
                 {group.players.length === 0 ? (
                   <div className="rounded-xl border border-ocean-light/10 bg-ocean-mid/20 py-10 text-center">

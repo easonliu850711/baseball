@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './globals.css'
 import NavBar from '@/components/NavBar'
 import VisitorCounter from '@/components/VisitorCounter'
+import SourceAttribution from '@/components/SourceAttribution'
 
 export const metadata: Metadata = {
   title: '伊森の国際野球航路 | Studio Imori Baseball',
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <p className="mt-2 text-[10px] tracking-[0.12em] text-white/20">
             NPB · MLB · CPBL · KBO 戰績與台灣旅外球員動態
           </p>
+          <SourceAttribution className="mx-auto mt-3 max-w-3xl" />
         </footer>
       </body>
     </html>

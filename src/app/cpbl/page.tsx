@@ -61,7 +61,7 @@ export default function CpblFullDataPage() {
     ['場次', (r) => fmt(r.g, -1)], ['打席', (r) => fmt(r.pa, -1)], ['打數', (r) => fmt(r.ab, -1)],
     ['得分', (r) => fmt(r.r, -1)], ['安打', (r) => fmt(r.h, -1)], ['二壘', (r) => fmt(r.doubles, -1)],
     ['三壘', (r) => fmt(r.triples, -1)], ['全壘', (r) => fmt(r.hr, -1)], ['打點', (r) => fmt(r.rbi, -1)],
-    ['盜壘', (r) => fmt(r.sb, -1)], ['四壞', (r) => fmt(r.bb, -1)], ['三振', (r) => fmt(r.so, -1)],
+    ['盜壘', (r) => fmt(r.sb, -1)], ['盜壘刺', (r) => fmt(r.cs, -1)], ['四壞', (r) => fmt(r.bb, -1)], ['三振', (r) => fmt(r.so, -1)],
     ['打擊率', (r) => fmt(r.avg)], ['上壘率', (r) => fmt(r.obp)], ['長打率', (r) => fmt(r.slg)], ['OPS', (r) => fmt(r.ops)],
   ], [])
   const pitCols: [string, (r: Row) => string][] = useMemo(() => [
@@ -79,7 +79,7 @@ export default function CpblFullDataPage() {
       <h1 className="text-2xl font-black text-shell-white">中華職棒 CPBL 全量球員數據</h1>
       <p className="mt-2 text-sm text-stone-gray">
         {seasons.length ? `${Math.min(...seasons)}–${Math.max(...seasons)}` : ''} 全季一軍球員打擊／投球成績（由逐場 box score 彙總）。點球員姓名可看逐季紀錄。
-        投手勝敗／救援成功在來源逐場資料中未提供，故留空不推測。
+        投手勝敗／救援成功在來源逐場資料中未提供，顯示「—」不推測；「—」一律表示來源未提供該欄位，不以 0 代替。
       </p>
 
       <div className="mt-5 flex flex-wrap items-center gap-2">
