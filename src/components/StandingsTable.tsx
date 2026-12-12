@@ -20,6 +20,7 @@ const npbFullNames: Record<string, string> = {
 
 export interface Team {
   rank: number
+  final_rank?: number
   name: string
   g: number
   w: number
@@ -33,6 +34,9 @@ export interface Team {
 interface LeagueBlock {
   league?: string
   icon?: string
+  title?: string
+  period?: string
+  note?: string
   teams?: any[]
 }
 
@@ -40,11 +44,14 @@ export type LeagueType = 'npb' | 'cpbl' | 'mlb' | 'kbo'
 
 export interface StandingsFetchResult {
   teams: Team[]
-  blocks?: { league?: string; icon?: string; teams: Team[] }[]
+  blocks?: { league?: string; icon?: string; title?: string; period?: string; note?: string; teams: Team[] }[]
   meta: {
     source?: string
     snapshot?: string
     generatedAt?: string
+    season?: number
+    offseason?: boolean
+    period?: string
   }
 }
 
@@ -66,6 +73,7 @@ function getDivisionLabel(league: string | undefined): string {
 function normalizeTeam(row: any, fallbackRank: number): Team {
   return {
     rank: Number(row.rank ?? fallbackRank + 1),
+    final_rank: row.final_rank ? Number(row.final_rank) : undefined,
     name: String(row.name ?? row.team_name ?? row.team ?? ''),
     g: Number(row.g ?? row.games ?? 0),
     w: Number(row.w ?? row.wins ?? 0),
@@ -87,6 +95,9 @@ export async function fetchStandingsData(league: LeagueType): Promise<StandingsF
   const blocks = rawBlocks.map((block, i) => ({
     league: block.league || `block-${i}`,
     icon: block.icon,
+    title: block.title,
+    period: block.period,
+    note: block.note,
     teams: (block.teams || []).map((t, ri) => normalizeTeam(t, ri)),
   }))
   const meta = extractMeta(payload)
@@ -98,6 +109,9 @@ export async function fetchStandingsData(league: LeagueType): Promise<StandingsF
       source: meta.source || 'unknown',
       snapshot: meta.snapshot_date || meta.last_updated || '',
       generatedAt: meta.generatedAt || '',
+      season: meta.season ? Number(meta.season) : undefined,
+      offseason: Boolean(meta.offseason),
+      period: meta.period,
     },
   }
 }
@@ -109,7 +123,7 @@ export async function fetchStandings(league: LeagueType): Promise<Team[]> {
 interface StandingsTableProps {
   teams: Team[]
   compact?: boolean
-  blocks?: { league?: string; icon?: string; teams: Team[] }[]
+  blocks?: { league?: string; icon?: string; title?: string; period?: string; note?: string; teams: Team[] }[]
 }
 
 function StandingsTableInner({ teams, compact = true }: { teams: Team[]; compact?: boolean }) {
@@ -155,6 +169,11 @@ function StandingsTableInner({ teams, compact = true }: { teams: Team[]; compact
                   </td>
                   <td className="max-w-[260px] truncate px-3 py-3 font-semibold text-shell-white">
                     {npbFullNames[team.name] || team.name}
+                    {team.final_rank ? (
+                      <span className="ml-2 text-[11px] font-normal text-stone-gray/60">
+                        季後賽第 {team.final_rank} 名
+                      </span>
+                    ) : null}
                   </td>
                   <td className="px-3 py-3 text-center font-semibold text-emerald-400">{team.w}</td>
                   <td className="px-3 py-3 text-center font-semibold text-rose-400">{team.l}</td>
@@ -176,12 +195,12 @@ export default function StandingsTable({ teams, compact = true, blocks }: Standi
   if (blocks && blocks.length > 0) {
     // Check if there's more than one distinct league name (excluding block-N numeric names)
     const namedBlocks = blocks.filter(b => b.league && !b.league.startsWith('block-'))
-    const showDivisionHeaders = namedBlocks.length > 1
+    const showDivisionHeaders = namedBlocks.length > 1 || blocks.some(b => b.title)
 
     return (
       <div className="space-y-5">
         {blocks.map((block, i) => {
-          const label = getDivisionLabel(block.league)
+          const label = block.title || getDivisionLabel(block.league)
           return (
             <div key={block.league || i}>
               {showDivisionHeaders && label && (
@@ -190,6 +209,7 @@ export default function StandingsTable({ teams, compact = true, blocks }: Standi
                   <h3 className="text-sm font-bold tracking-wider text-shell-white/80">{label}</h3>
                 </div>
               )}
+              {block.note && <p className="mb-2 px-1 text-[11px] text-stone-gray/50">{block.note}</p>}
               <StandingsTableInner teams={block.teams || []} compact={compact} />
             </div>
           )
@@ -198,6 +218,5 @@ export default function StandingsTable({ teams, compact = true, blocks }: Standi
     )
   }
 
-  // Single block (MLB, KBO, or flat data): render as-is
   return <StandingsTableInner teams={teams} compact={compact} />
 }
