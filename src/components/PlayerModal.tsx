@@ -1,4 +1,5 @@
 import { getTeamDisplayName } from '@/lib/teamNames'
+import { KboSourceNote } from '@/components/SourceAttribution'
 
 export interface Player {
   player_id: string
@@ -101,6 +102,10 @@ export default function PlayerModal({ player, news, newsLoading, onClose }: Play
               </div>
             ))}
           </div>
+
+          {(player.player_id === 'wang-yen-cheng' || player.name_zh === '王彥程') && (
+            <KboSourceNote className="mt-4" />
+          )}
 
           {/* News section */}
           <div className="mt-6">
